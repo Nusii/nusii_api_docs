@@ -431,7 +431,7 @@ title | no | String | Title of the proposal
 client_id | no | ID | Client ID
 template_id | no | ID | If set, all the sections are copied over from the template
 document_section_title | no | String | Title of the documents section.
-prepared_by_id | no | ID | Prepared by user
+prepared_by_id | no | ID | The team member the proposal is prepared by. Anyone may pass their own user ID; another member's ID needs an owner, an administrator or a custom role with the Manage team members permission, otherwise the request returns <code>403 Forbidden</code>
 expires_at | no | DateTime | Date the proposal expires
 display_date | no | DateTime | By Default the date displayed on the proposal is the sent date. This can be overwritten with the display_date
 report | no | Boolean | This turns the proposal into a report. Default: false
@@ -559,7 +559,7 @@ Parameter | Mandatory | Type | Description
 title | no | String | Title of the proposal
 client_id | no | ID | Client ID
 document_section_title | no | String | Title of the documents section.
-prepared_by_id | no | ID | Prepared by user
+prepared_by_id | no | ID | The team member the proposal is prepared by. Changing it needs an owner, an administrator or a custom role with the Manage team members permission, otherwise the request returns <code>403 Forbidden</code>; sending the current value is always fine
 expires_at | no | DateTime | Date the proposal expires
 display_date | no | DateTime | By Default the date displayed on the proposal is the sent date. This can be overwritten with the display_date
 report | no | Boolean | This turns the proposal into a report. Default: false
