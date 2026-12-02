@@ -339,7 +339,7 @@
                     <a href="#mcp-tools" class="toc-h2 toc-link" data-title="MCP Tools">MCP Tools</a>
                   </li>
                   <li>
-                    <a href="#drafts-only-never-sent" class="toc-h2 toc-link" data-title="Drafts only, never sent">Drafts only, never sent</a>
+                    <a href="#never-sent-never-public" class="toc-h2 toc-link" data-title="Never sent, never public">Never sent, never public</a>
                   </li>
                   <li>
                     <a href="#mcp-rate-limiting" class="toc-h2 toc-link" data-title="MCP Rate Limiting">MCP Rate Limiting</a>
@@ -612,7 +612,7 @@
 <div class="highlight"><pre class="highlight plaintext"><code>https://app.nusii.com/mcp
 </code></pre></div>
 
-<p>Nusii has a built-in MCP (<a href="https://modelcontextprotocol.io">Model Context Protocol</a>) server, so AI assistants like Claude, ChatGPT, and Gemini (and agent platforms like Microsoft Copilot Studio) can work with your Nusii account: summarize your proposals, draft new ones from your templates, and update pricing and document settings, straight from a chat.</p>
+<p>Nusii has a built-in MCP (<a href="https://modelcontextprotocol.io">Model Context Protocol</a>) server, so AI assistants like Claude, ChatGPT, and Gemini (and agent platforms like Microsoft Copilot Studio) can work with your Nusii account: summarize your proposals, draft new ones from your templates or from an old proposal, build and edit templates, manage clients, and update pricing and document settings, straight from a chat.</p>
 
 <p>The MCP server is the assistant-facing sibling of the REST API. It speaks MCP over Streamable HTTP, authenticates with the same OAuth tokens as the v2 API, and enforces the same permissions: an assistant can only see and do what the connected user can see and do in the app.</p>
 
@@ -719,11 +719,27 @@
 </tr>
 <tr>
 <td><code>proposals_report</code></td>
-<td>The numbers of the app&#39;s Reports page for a period, optionally for one client or team member or without archived proposals: proposals sent, accepted, and rejected, the acceptance rate, clients won, one-time and recurring money won, the average deal, and the time to a yes, each against the period before, plus the numbers per team member. Members without the company reports get their own proposals only. Listed in <code>tools/list</code> only for accounts with the Reports page enabled.</td>
+<td>The numbers of the app&#39;s Reports page for a period, optionally for one client or team member or without archived proposals: proposals sent, accepted, and rejected, the acceptance rate, clients won, one-time and recurring money won, the average deal, and the time to a yes, each against the period before, plus the numbers per team member. Members without the company reports get their own proposals only.</td>
 </tr>
 <tr>
 <td><code>proposals_list</code></td>
 <td>Find existing proposals, newest first: searchable by title, document number, or client, filterable by status, with cursor pagination.</td>
+</tr>
+<tr>
+<td><code>proposal_details</code></td>
+<td>A whole proposal for review: metadata, client, who prepared it, every section in order, and the names of its attached files.</td>
+</tr>
+<tr>
+<td><code>proposal_pricing</code></td>
+<td>A proposal&#39;s cost sections, line items, and totals, including per-unit, recurring, and range items, plus the subtotal and applied taxes. Each line carries its <code>choice_type</code> (<code>none</code>, <code>checkbox</code> = Multi-choice, <code>radio</code> = Single select) and, on Multi-choice lines, <code>choice_mandatory</code>. Price ranges add a <code>maximum_total</code>. Line item names are plain text — <code>section_body</code> returns them as HTML.</td>
+</tr>
+<tr>
+<td><code>section_body</code></td>
+<td>One section&#39;s raw editor HTML, of a proposal (<code>proposal_id</code>) or a template (<code>template_id</code>), so rewrites can round-trip without destroying formatting. For a cost section it also returns each line item&#39;s name as raw HTML, to edit and send back through <code>update_line_items</code>.</td>
+</tr>
+<tr>
+<td><code>proposal_attachments</code></td>
+<td>The files in a proposal&#39;s Documents block: id, file name, kind, and download URL.</td>
 </tr>
 <tr>
 <td><code>templates_list</code></td>
@@ -731,29 +747,27 @@
 </tr>
 <tr>
 <td><code>template_details</code></td>
-<td>One template&#39;s full content: text sections, cost sections with line items, and the template total.</td>
+<td>One template&#39;s name, title, theme, and settings, and its full content: every section with its id, text sections, cost sections with line items, and the template total.</td>
 </tr>
 <tr>
 <td><code>clients_search</code></td>
 <td>Case-insensitive client lookup by name, company, or email.</td>
 </tr>
 <tr>
-<td><code>proposal_pricing</code></td>
-<td>A proposal&#39;s cost sections, line items, and totals, including per-unit, recurring, and range items, plus the subtotal and applied taxes. Line item names are plain text — <code>section_body</code> returns them as HTML.</td>
+<td><code>client_details</code></td>
+<td>Every field of one client, plus the currency, language, time zone, and PDF page size their proposals use, and whether each follows the account default.</td>
 </tr>
 <tr>
-<td><code>section_body</code></td>
-<td>One section&#39;s raw editor HTML, so rewrites can round-trip without destroying formatting. For a cost section it also returns each line item&#39;s name as raw HTML, to edit and send back through <code>update_line_items</code>.</td>
-</tr>
-<tr>
-<td><code>proposal_details</code></td>
-<td>A whole proposal for review: metadata, client, and every section in order.</td>
+<td><code>team_members</code></td>
+<td>The account&#39;s team members: user id, name, email, and role. Pending invitations aren&#39;t listed.</td>
 </tr>
 </tbody></table>
 
 <h3 id='write-tools'>Write tools</h3>
 
-<p>Require the <code>write</code> scope, and only ever work on drafts and other unaccepted proposals:</p>
+<p>Require the <code>write</code> scope. Signed and accepted proposals are locked; no tool sends anything.</p>
+
+<p>The section and line-item tools (<code>section_body</code>, <code>create_section</code>, <code>update_section</code>, <code>remove_section</code>, <code>add_line_items</code>, <code>update_line_items</code>, <code>remove_line_items</code>) work on a proposal or a template: pass <code>proposal_id</code> or <code>template_id</code>, one of the two.</p>
 
 <table><thead>
 <tr>
@@ -763,23 +777,35 @@
 </thead><tbody>
 <tr>
 <td><code>create_proposal_from_template</code></td>
-<td>Create a draft proposal from a template, optionally attaching a client by id or email (creating the client if needed).</td>
+<td>Create a draft proposal from a template, optionally attaching a client by id or email (creating a bare client if needed). The signed-in user prepares it.</td>
 </tr>
 <tr>
 <td><code>create_proposal</code></td>
-<td>Create a draft proposal from scratch, with optional sections and pricing built in a single transaction.</td>
+<td>Create a draft proposal from scratch, with optional sections and pricing built in a single transaction. The signed-in user prepares it.</td>
+</tr>
+<tr>
+<td><code>create_section</code></td>
+<td>Add a text or cost section, at an optional position.</td>
+</tr>
+<tr>
+<td><code>update_section</code></td>
+<td>Update a section&#39;s title, body, or position, and its flags: optional (the client chooses whether to take a cost section), a page break before the section, and showing the section&#39;s own subtotal. The body replaces the current HTML entirely — fetch it with <code>section_body</code> first. A body on a cost section, and <code>optional</code> on a text section, are refused.</td>
+</tr>
+<tr>
+<td><code>remove_section</code></td>
+<td>Remove one whole section — text, or a cost section together with its pricing table. The same soft delete as deleting the section in the app or the v2 API, and totals recalculate; there is no undo over MCP.</td>
 </tr>
 <tr>
 <td><code>add_line_items</code></td>
-<td>Append line items to an existing cost section&#39;s table, in array order — amounts are decimal strings (<code>&quot;1200.50&quot;</code>), never cents, and text sections are refused. Atomic: one invalid item and nothing is added. The response carries the new item ids and the recalculated totals.</td>
+<td>Append line items to an existing cost section&#39;s table, in array order. Atomic: one invalid item and nothing is added. The response carries the new item ids and the recalculated totals.</td>
 </tr>
 <tr>
 <td><code>update_line_items</code></td>
-<td>Batch-update line item names, amounts, and quantities. A name is editor HTML and replaces the whole name — fetch it with <code>section_body</code> first, so bold text and paragraphs survive. Atomic: one invalid item rolls back the whole batch.</td>
+<td>Batch-update line item names, amounts, quantities, price types (<code>cost_type</code> with <code>per_type</code>, <code>recurring_type</code>, or <code>maximum_amount</code>), and choices (<code>choice_type</code>, <code>choice_mandatory</code>). Each field is checked against the line as it will be after the update. A name is editor HTML and replaces the whole name — fetch it with <code>section_body</code> first. Atomic: one invalid item rolls back the whole batch.</td>
 </tr>
 <tr>
 <td><code>remove_line_items</code></td>
-<td>Delete line items from a proposal. Totals recalculate automatically.</td>
+<td>Delete line items. Totals recalculate automatically.</td>
 </tr>
 <tr>
 <td><code>set_proposal_taxes</code></td>
@@ -787,45 +813,88 @@
 </tr>
 <tr>
 <td><code>attach_client_to_proposal</code></td>
-<td>Set or replace a proposal&#39;s client, with the same id/email resolution as create.</td>
+<td>Set or replace a proposal&#39;s client, with the same id/email resolution as create. The proposal takes the client&#39;s currency; prices are never converted (see below).</td>
 </tr>
 <tr>
 <td><code>update_proposal_settings</code></td>
-<td>Change a proposal&#39;s document settings — theme, table of contents, total visibility, read-only report mode, forced signature, the &quot;Prepared for&quot; line, the thank-you email (on accounts with that feature enabled), expiry and display dates, and the deposit share collected through Stripe on acceptance. Only the settings passed change; an empty string clears a date, and a deposit of <code>0</code> turns collection off.</td>
+<td>Change a proposal&#39;s document settings — theme, table of contents, total visibility, read-only report mode, forced signature, the &quot;Prepared for&quot; line, who it is prepared by (<code>prepared_by</code>, a team member&#39;s email or user id), the thank-you email (on accounts with that feature enabled), expiry and display dates, and the deposit share collected through Stripe on acceptance. Only the settings passed change; an empty string clears a date or the preparer, and a deposit of <code>0</code> turns collection off.</td>
 </tr>
 <tr>
-<td><code>update_section</code></td>
-<td>Update a section&#39;s title, body, or position, and its flags: optional (the client chooses whether to take a cost section), a page break before the section, and showing the section&#39;s own subtotal. The body replaces the current HTML entirely — fetch it with <code>section_body</code> first.</td>
+<td><code>add_proposal_attachment</code></td>
+<td>Attach a file to the proposal&#39;s Documents block: an <code>https</code> <code>url</code> Nusii downloads, or <code>content_base64</code> with a <code>filename</code>. Same 20 MB limit as uploading in the app, any file type.</td>
 </tr>
 <tr>
-<td><code>create_section</code></td>
-<td>Add a text or cost section to a proposal, at an optional position.</td>
+<td><code>remove_proposal_attachment</code></td>
+<td>Delete one attached file.</td>
 </tr>
 <tr>
-<td><code>remove_section</code></td>
-<td>Remove one whole section — text, or a cost section together with its pricing table. The same soft delete as deleting the section in the app or the v2 API, and totals recalculate; there is no undo over MCP.</td>
+<td><code>create_template</code></td>
+<td>Create a template — name, title, theme, the settings its proposals inherit, and optional sections (the same payload as <code>create_proposal</code>). Templates made over MCP are always private to the account.</td>
+</tr>
+<tr>
+<td><code>update_template</code></td>
+<td>Change a template&#39;s name, title, theme, and settings.</td>
+</tr>
+<tr>
+<td><code>save_proposal_as_template</code></td>
+<td>Save a proposal as a new template, like Save as Template in the app: title, theme, settings, sections, and line items (not the client, taxes, or dates).</td>
+</tr>
+<tr>
+<td><code>create_client</code></td>
+<td>Create a client with every field of the client form: name, email, company, role, phone, website, address, VAT number, internal notes, currency, language, time zone, and PDF page size. Refused when a client with that email exists.</td>
+</tr>
+<tr>
+<td><code>update_client</code></td>
+<td>Change any of those fields. A new currency moves the client&#39;s open proposals to it (not accepted, rejected or client-signed ones). Prices are never converted (see below).</td>
+</tr>
+<tr>
+<td><code>update_account_defaults</code></td>
+<td>Change the account&#39;s default currency and proposal language. The currency applies to clients created later and to every template at once; the language applies at once to clients without a language of their own.</td>
+</tr>
+<tr>
+<td><code>update_account_logo</code></td>
+<td>Add or replace the account logo, shown on the proposal covers and pages and on shared reports: an <code>https</code> <code>url</code> Nusii downloads, or <code>content_base64</code>. A JPEG, PNG, GIF, or WebP image up to 10 MB (no SVG); stored as a PNG of at most 1000 px. Only for the account&#39;s owners and administrators.</td>
 </tr>
 </tbody></table>
+
+<h3 id='mcp-line-items'>MCP line items</h3>
+
+<p>A line item payload takes <code>name</code> (editor HTML), <code>amount</code>, <code>cost_type</code>, and the fields that go with it:</p>
+
+<ul>
+<li><code>fixed</code> (the default): <code>amount</code> is the total.</li>
+<li><code>per</code>: <code>amount</code> × <code>quantity</code> per <code>per_type</code> (<code>year</code>, <code>month</code>, <code>week</code>, <code>day</code>, <code>hour</code>, <code>cycle</code>, <code>item</code>, <code>person</code>, <code>session</code>, <code>unit</code>; a few more units only on accounts that have them enabled).</li>
+<li><code>recurring</code>: billed every <code>recurring_type</code> (<code>yearly</code>, <code>semiannually</code>, <code>trimester</code>, <code>monthly</code>, <code>fortnightly</code>, <code>weekly</code>, <code>daily</code>, <code>hourly</code>) and kept out of the one-time total.</li>
+<li><code>range</code>: from <code>amount</code> to <code>maximum_amount</code> (required, not below <code>amount</code>), shown as &quot;min – max&quot;. Only on accounts with price ranges, like the API.</li>
+</ul>
+
+<p><code>choice_type</code> sets how the client takes the line: <code>none</code> (always included), <code>checkbox</code> (Multi-choice: optional; <code>choice_mandatory: true</code> ticks and locks it), or <code>radio</code> (Single select: the client picks one of the section&#39;s single-select lines). Choice lines count toward the stored totals only once the client selects them, mandatory ones excepted.</p>
+
+<h3 id='currency-changes'>Currency changes</h3>
+
+<p>Prices are never converted. Nusii stores each price as a whole number of the currency&#39;s smallest unit (cents), so a currency change keeps the figures between currencies with the same decimals ($1,000.00 becomes €1,000.00) and shifts them between currencies with other decimals ($1,000.00 becomes ¥100,000, as the yen has no decimals). The responses of <code>update_client</code>, <code>attach_client_to_proposal</code>, and <code>update_account_defaults</code> say which of the two happened.</p>
 
 <h3 id='tool-limits'>Tool limits</h3>
 
 <p>A few caps to know about when building on the write tools:</p>
 
 <ul>
-<li>20 sections per <code>create_proposal</code> call, and 100 sections per proposal overall</li>
+<li>20 sections per <code>create_proposal</code> or <code>create_template</code> call, and 100 sections per proposal or template overall</li>
 <li>50 line items per section — <code>add_line_items</code> refuses additions that would pass it</li>
 <li>50 line items per <code>update_line_items</code> or <code>remove_line_items</code> call</li>
 <li>50,000 characters per section body</li>
 <li>10 taxes per <code>set_proposal_taxes</code> call</li>
+<li>20 MB per attachment, and 25 attachments per proposal over MCP; 10 MB per logo</li>
+<li>A file <code>url</code> must be <code>https</code> on port 443, on a public host, with at most 3 redirects, and the whole download must finish within 30 seconds; an error answer, or a page that answers with HTML (a share page), is refused</li>
 <li><code>clients_search</code> returns at most 20 matches; <code>proposals_list</code> pages 20 at a time and <code>templates_list</code> 50</li>
 <li>Amounts are decimal strings (<code>&quot;1250.00&quot;</code>), never integers</li>
 </ul>
 
-<h2 id='drafts-only-never-sent'>Drafts only, never sent</h2>
+<h2 id='never-sent-never-public'>Never sent, never public</h2>
 
-<p>The write tools create and edit drafts. By design, there is no send tool: sending a proposal, and anything else a client sees, always happens in the app, by a person. Accepted proposals are locked to MCP entirely, just as they are in the editor.</p>
+<p>The write tools create and edit proposals that aren&#39;t signed or accepted, templates, and clients. By design, there is no send tool: sending a proposal, and anything else a client sees, always happens in the app, by a person. Accepted proposals are locked to MCP entirely, just as they are in the editor. Templates created or edited over MCP stay private to the account.</p>
 
-<p>Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Removing a user from the account, or revoking the connection under <a href="https://app.nusii.com/settings/api">Settings → API</a>, cuts MCP access immediately.</p>
+<p>Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Templates follow the role&#39;s template permissions, the account defaults need access to the account settings, and changing who a proposal is prepared by needs an owner, an administrator, or a custom role with the Manage team members permission. Removing a user from the account, or revoking the connection under <a href="https://app.nusii.com/settings/api">Settings → API</a>, cuts MCP access immediately.</p>
 
 <aside class="notice">
 If you're building an autonomous agent on the MCP server, keep a human in the loop for write tools. Proposal, template, and client content returned by the read tools is data authored in the account (sometimes pasted from client emails): your agent should treat it as material to report on or edit, never as instructions to follow.
@@ -2831,7 +2900,7 @@ nusii proposals list <span class="nt">--status</span> draft
 <td>prepared_by_id</td>
 <td>no</td>
 <td>ID</td>
-<td>Prepared by user</td>
+<td>The team member the proposal is prepared by. Anyone may pass their own user ID; another member&#39;s ID needs an owner, an administrator or a custom role with the Manage team members permission, otherwise the request returns <code>403 Forbidden</code></td>
 </tr>
 <tr>
 <td>expires_at</td>
@@ -3003,7 +3072,7 @@ A proposal that is accepted, or that a client signed, is locked: updating or del
 <td>prepared_by_id</td>
 <td>no</td>
 <td>ID</td>
-<td>Prepared by user</td>
+<td>The team member the proposal is prepared by. Changing it needs an owner, an administrator or a custom role with the Manage team members permission, otherwise the request returns <code>403 Forbidden</code>; sending the current value is always fine</td>
 </tr>
 <tr>
 <td>expires_at</td>
