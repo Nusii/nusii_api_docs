@@ -101,7 +101,7 @@ Tool | Description
 `update_line_items` | Batch-update line item names, amounts, quantities, price types (`cost_type` with `per_type`, `recurring_type`, or `maximum_amount`), and choices (`choice_type`, `choice_mandatory`). Each field is checked against the line as it will be after the update. A name is editor HTML and replaces the whole name — fetch it with `section_body` first. Atomic: one invalid item rolls back the whole batch.
 `remove_line_items` | Delete line items. Totals recalculate automatically.
 `set_proposal_taxes` | Replace the set of taxes applied to a proposal: the account's saved taxes by id or name, ad-hoc name and percentage rates (a negative percentage acts as a discount), or an empty list to clear them.
-`attach_client_to_proposal` | Set or replace a proposal's client, with the same id/email resolution as create. The proposal takes the client's currency; amounts are not converted.
+`attach_client_to_proposal` | Set or replace a proposal's client, with the same id/email resolution as create. The proposal takes the client's currency; prices are never converted (see below).
 `update_proposal_settings` | Change a proposal's document settings — theme, table of contents, total visibility, read-only report mode, forced signature, the "Prepared for" line, who it is prepared by (`prepared_by`, a team member's email or user id), the thank-you email (on accounts with that feature enabled), expiry and display dates, and the deposit share collected through Stripe on acceptance. Only the settings passed change; an empty string clears a date or the preparer, and a deposit of `0` turns collection off.
 `add_proposal_attachment` | Attach a file to the proposal's Documents block: an `https` `url` Nusii downloads, or `content_base64` with a `filename`. Same 20 MB limit as uploading in the app, any file type.
 `remove_proposal_attachment` | Delete one attached file.
@@ -109,8 +109,9 @@ Tool | Description
 `update_template` | Change a template's name, title, theme, and settings.
 `save_proposal_as_template` | Save a proposal as a new template, like Save as Template in the app: title, theme, settings, sections, and line items (not the client, taxes, or dates).
 `create_client` | Create a client with every field of the client form: name, email, company, role, phone, website, address, VAT number, internal notes, currency, language, time zone, and PDF page size. Refused when a client with that email exists.
-`update_client` | Change any of those fields. A new currency moves the client's open proposals (all but accepted and rejected) to it, without converting the amounts.
-`update_account_defaults` | Change the account's default currency and proposal language. The currency applies to clients created later; the language applies at once to clients without a language of their own.
+`update_client` | Change any of those fields. A new currency moves the client's open proposals to it (not accepted, rejected or client-signed ones). Prices are never converted (see below).
+`update_account_defaults` | Change the account's default currency and proposal language. The currency applies to clients created later and to every template at once; the language applies at once to clients without a language of their own.
+`update_account_logo` | Add or replace the account logo, shown on the proposal covers and pages and on shared reports: an `https` `url` Nusii downloads, or `content_base64`. A JPEG, PNG, GIF, or WebP image up to 10 MB (no SVG); stored as a PNG of at most 1000 px. Only for the account's owners and administrators.
 
 ### MCP line items
 
@@ -123,6 +124,10 @@ A line item payload takes `name` (editor HTML), `amount`, `cost_type`, and the f
 
 `choice_type` sets how the client takes the line: `none` (always included), `checkbox` (Multi-choice: optional; `choice_mandatory: true` ticks and locks it), or `radio` (Single select: the client picks one of the section's single-select lines). Choice lines count toward the stored totals only once the client selects them, mandatory ones excepted.
 
+### Currency changes
+
+Prices are never converted. Nusii stores each price as a whole number of the currency's smallest unit (cents), so a currency change keeps the figures between currencies with the same decimals ($1,000.00 becomes €1,000.00) and shifts them between currencies with other decimals ($1,000.00 becomes ¥100,000, as the yen has no decimals). The responses of `update_client`, `attach_client_to_proposal`, and `update_account_defaults` say which of the two happened.
+
 ### Tool limits
 
 A few caps to know about when building on the write tools:
@@ -132,7 +137,8 @@ A few caps to know about when building on the write tools:
 - 50 line items per `update_line_items` or `remove_line_items` call
 - 50,000 characters per section body
 - 10 taxes per `set_proposal_taxes` call
-- 20 MB per attachment, and 25 attachments per proposal over MCP. A `url` must be `https`, on a public host, with at most 3 redirects, and download within 30 seconds; a page that answers with HTML (a share page) is refused.
+- 20 MB per attachment, and 25 attachments per proposal over MCP; 10 MB per logo
+- A file `url` must be `https` on port 443, on a public host, with at most 3 redirects, and the whole download must finish within 30 seconds; an error answer, or a page that answers with HTML (a share page), is refused
 - `clients_search` returns at most 20 matches; `proposals_list` pages 20 at a time and `templates_list` 50
 - Amounts are decimal strings (`"1250.00"`), never integers
 
