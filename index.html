@@ -817,7 +817,7 @@
 </tr>
 <tr>
 <td><code>update_proposal_settings</code></td>
-<td>Change a proposal&#39;s document settings — theme, table of contents, total visibility, read-only report mode, forced signature, the &quot;Prepared for&quot; line, who it is prepared by (<code>prepared_by</code>, a team member&#39;s email or user id), the thank-you email (on accounts with that feature enabled), expiry and display dates, and the deposit share collected through Stripe on acceptance. Only the settings passed change; an empty string clears a date or the preparer, and a deposit of <code>0</code> turns collection off.</td>
+<td>Change a proposal&#39;s document settings — theme, table of contents, total visibility, read-only report mode, forced signature, the e-signature consent line, the &quot;Prepared for&quot; line, who it is prepared by (<code>prepared_by</code>, a team member&#39;s email or user id), the thank-you email (on accounts with that feature enabled), expiry and display dates, and the deposit share collected through Stripe on acceptance. Only the settings passed change; an empty string clears a date or the preparer, and a deposit of <code>0</code> turns collection off.</td>
 </tr>
 <tr>
 <td><code>add_proposal_attachment</code></td>
@@ -849,7 +849,7 @@
 </tr>
 <tr>
 <td><code>update_account_defaults</code></td>
-<td>Change the account&#39;s default currency and proposal language. The currency applies to clients created later and to every template at once; the language applies at once to clients without a language of their own.</td>
+<td>Change the account&#39;s default currency and proposal language, and whether new proposals and templates show the e-signature consent line. The currency applies to clients created later and to every template at once; the language applies at once to clients without a language of their own. The consent line setting applies to proposals and templates created later (a proposal made from a template takes the template&#39;s setting) and to those made before the setting existed; the others keep their own.</td>
 </tr>
 <tr>
 <td><code>update_account_logo</code></td>
