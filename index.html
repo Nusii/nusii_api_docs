@@ -1033,7 +1033,7 @@ nusii auth status
 <span class="n">page</span><span class="p">,</span> <span class="n">err</span> <span class="o">:=</span> <span class="n">n</span><span class="o">.</span><span class="n">Proposals</span><span class="o">.</span><span class="n">List</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="o">&amp;</span><span class="n">nusii</span><span class="o">.</span><span class="n">ProposalListParams</span><span class="p">{</span><span class="n">Status</span><span class="o">:</span> <span class="n">nusii</span><span class="o">.</span><span class="n">ProposalStatusPending</span><span class="p">})</span>
 </code></pre></div><h1 id='authentication'>Authentication</h1>
 <blockquote>
-<p>We offer a token based authentication. You can find your API access token <a href="https://app.nusii.com/settings/api">here</a>. Tokens need to be added in the HTTP_AUTHORIZATION header as <code>Token token=YOUR_API_KEY</code></p>
+<p>We offer a token based authentication. Create an API access token <a href="https://app.nusii.com/settings/api">here</a>. Nusii shows the token only once, when you create it, so copy it and keep it in a safe place. Tokens need to be added in the HTTP_AUTHORIZATION header as <code>Token token=YOUR_API_KEY</code></p>
 </blockquote>
 <div class="highlight"><pre class="highlight shell tab-shell--curl"><code><span class="c"># With shell, you can just pass the correct header with each request</span>
 curl <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www.yourapp.com)'</span> <span class="se">\</span>
