@@ -3445,7 +3445,7 @@ A proposal that is accepted, or that a client signed, is locked: updating or del
 <td>save_email_template</td>
 <td>no</td>
 <td>Boolean</td>
-<td>Overwrite email template. Default: false</td>
+<td>Save <code>subject</code> and <code>message</code> as the sender&#39;s default proposal send email template. Needs permission to change the sender&#39;s email templates: your own, or everyone&#39;s for Owners, Administrators and custom roles with Manage everyone&#39;s email templates. Default: false</td>
 </tr>
 <tr>
 <td>sender_id</td>
@@ -5191,6 +5191,8 @@ Line items created via the API default to <code>choice_type: "none"</code>. Dele
 
 <p>The target url needs to be able to accept <code>Content Type</code>: <code>application/json</code> and <code>POST</code> requests. Any response other than a 2xx is considered a failed delivery. If we receive a <code>410 GONE</code> response, we will delete the webhook entirely.</p>
 
+<p>The target url must be a public <code>http://</code> or <code>https://</code> URL on port 80 or 443. It can&#39;t point to <code>localhost</code>, a private or reserved IP address, a host name that doesn&#39;t resolve or a <code>nusii.com</code> address. We wait up to 10 seconds for a response and don&#39;t follow redirects.</p>
+
 <table><thead>
 <tr>
 <th>Parameter</th>
@@ -5268,6 +5270,8 @@ Line items created via the API default to <code>choice_type: "none"</code>. Dele
 <span class="p">})</span>
 </code></pre></div><h2 id='webhook-endpoint-errors'>Webhook endpoint errors</h2>
 <p>We consider all responses with <code>2xx</code> as successful. Any other response is considered a failed delivery, so make sure your endpoint responds with a 2xx. If we receive a <code>410 GONE</code>, the endpoint will get removed from our database.</p>
+
+<p>A response that takes longer than 10 seconds is also a failed delivery. Redirects aren&#39;t followed, so use the URL that receives the request.</p>
 <h2 id='available-webhooks'>Available webhooks</h2>
 <table><thead>
 <tr>
@@ -5525,7 +5529,7 @@ Line items created via the API default to <code>choice_type: "none"</code>. Dele
 <td>target_url</td>
 <td>yes</td>
 <td>String</td>
-<td>Destination url of the webhook request.</td>
+<td>Destination url of the webhook request. A public <code>http://</code> or <code>https://</code> URL on port 80 or 443. <code>localhost</code>, private and reserved IP addresses, host names that don&#39;t resolve and <code>nusii.com</code> addresses return <code>422 Unprocessable Entity</code> with a validation error on <code>target_url</code></td>
 </tr>
 <tr>
 <td>events</td>
