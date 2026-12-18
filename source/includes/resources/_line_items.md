@@ -217,6 +217,10 @@ quantity | no | Integer | If `cost_type` is `per` then total of the line item is
 amount | no | Integer | Amount in cents. For a `range` line item this is the low end of the range
 maximum_amount | no | Integer | High end of a price range in cents. Only used when `cost_type` is `range` (see [Price ranges](#price-ranges)). Leave blank for a single price; sending an empty value clears it
 
+<aside class="notice">
+Adding a line item to a section of a template, or to a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
+
 ## Update a line item
 
 ```shell--curl
@@ -339,6 +343,10 @@ quantity | no | Integer | If `cost_type` is `per` then total of the line item is
 amount | no | Integer | Amount in cents. For a `range` line item this is the low end of the range
 maximum_amount | no | Integer | High end of a price range in cents. Only used when `cost_type` is `range` (see [Price ranges](#price-ranges)). Leave blank for a single price; sending an empty value clears it
 
+<aside class="notice">
+Updating a line item on a section of a template, or on a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
+
 ## Delete a line item
 
 ```shell--curl
@@ -429,6 +437,10 @@ _, err = n.LineItems.Delete(ctx, 100)
 ```
 
 This endpoint deletes a specific line item.
+
+<aside class="notice">
+Deleting a line item from a section of a template, or from a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 
 ### HTTP Request
 
