@@ -4009,6 +4009,10 @@ nusii templates list <span class="nt">--public-templates</span>
 <aside class="notice">
 Filling in the missing <code>title</code> / <code>name</code> only happens on create, so the proposal page and the editor navigation always get a heading. An update only changes the attributes you send — sending only <code>name</code> never rewrites an existing <code>title</code> — and sections created from a reusable section keep that section's own title and name.
 </aside>
+
+<aside class="notice">
+Creating a section on a template, creating a reusable section, or copying a reusable section (onto a template, or as another reusable section) requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>. Copying a reusable section onto a proposal the member can read, with <code>reusable</code> set to <code>false</code>, does not require that permission.
+</aside>
 <h2 id='update-a-section'>Update a section</h2><div class="highlight"><pre class="highlight shell tab-shell--curl"><code>curl <span class="nt">-X</span> PUT <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www.yourapp.com)'</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'Content-Type: application/json'</span> <span class="se">\</span>
@@ -4100,13 +4104,13 @@ Filling in the missing <code>title</code> / <code>name</code> only happens on cr
 <td>proposal_id</td>
 <td>no</td>
 <td>ID</td>
-<td>ID of the proposal</td>
+<td>ID of the proposal. Can&#39;t be changed on update. Send the current value or leave it out. A different value returns <code>422 Unprocessable Entity</code> with a validation error on <code>proposal_id</code></td>
 </tr>
 <tr>
 <td>template_id</td>
 <td>no</td>
 <td>ID</td>
-<td>ID of the template</td>
+<td>ID of the template. Can&#39;t be changed on update. Send the current value or leave it out. A different value returns <code>422 Unprocessable Entity</code> with a validation error on <code>template_id</code></td>
 </tr>
 <tr>
 <td>title</td>
@@ -4136,7 +4140,7 @@ Filling in the missing <code>title</code> / <code>name</code> only happens on cr
 <td>reusable</td>
 <td>no</td>
 <td>Boolean</td>
-<td>Default <code>false</code>. Reusable sections can be reused to any template / proposal you want.</td>
+<td>Can&#39;t be changed on update, the same as <code>proposal_id</code> and <code>template_id</code>. Send the current value or leave it out. A different value returns <code>422 Unprocessable Entity</code> with a validation error on <code>reusable</code></td>
 </tr>
 <tr>
 <td>section_type</td>
@@ -4163,6 +4167,10 @@ Filling in the missing <code>title</code> / <code>name</code> only happens on cr
 <td>Default <code>false</code>. Include a subtotal within the section. Not just the end of the proposal.</td>
 </tr>
 </tbody></table>
+
+<aside class="notice">
+Updating a section of a template, or a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 <h2 id='delete-a-section'>Delete a section</h2><div class="highlight"><pre class="highlight shell tab-shell--curl"><code>curl <span class="nt">-X</span> DELETE <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www.yourapp.com)'</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'Content-Type: application/json'</span> <span class="se">\</span>
@@ -4231,6 +4239,10 @@ Filling in the missing <code>title</code> / <code>name</code> only happens on cr
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div>
 <p>This endpoint deletes a specific section.</p>
+
+<aside class="notice">
+Deleting a section of a template, or a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 <h3 id='http-request-5'>HTTP Request</h3>
 <p><code>DELETE https://app.nusii.com/api/v2/sections/:id</code></p>
 
@@ -4449,6 +4461,10 @@ Responses report the amount as <code>amount</code> — integer cents, the same v
 <td>High end of a price range in cents. Only used when <code>cost_type</code> is <code>range</code> (see <a href="#price-ranges">Price ranges</a>). Leave blank for a single price; sending an empty value clears it</td>
 </tr>
 </tbody></table>
+
+<aside class="notice">
+Adding a line item to a section of a template, or to a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 <h2 id='update-a-line-item'>Update a line item</h2><div class="highlight"><pre class="highlight shell tab-shell--curl"><code>curl <span class="nt">-X</span> PUT <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www.yourapp.com)'</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'Content-Type: application/json'</span> <span class="se">\</span>
@@ -4595,6 +4611,10 @@ Responses report the amount as <code>amount</code> — integer cents, the same v
 <td>High end of a price range in cents. Only used when <code>cost_type</code> is <code>range</code> (see <a href="#price-ranges">Price ranges</a>). Leave blank for a single price; sending an empty value clears it</td>
 </tr>
 </tbody></table>
+
+<aside class="notice">
+Updating a line item on a section of a template, or on a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 <h2 id='delete-a-line-item'>Delete a line item</h2><div class="highlight"><pre class="highlight shell tab-shell--curl"><code>curl <span class="nt">-X</span> DELETE <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www.yourapp.com)'</span> <span class="se">\</span>
   <span class="nt">-H</span> <span class="s1">'Content-Type: application/json'</span> <span class="se">\</span>
@@ -4662,6 +4682,10 @@ Responses report the amount as <code>amount</code> — integer cents, the same v
 </span><span class="p">}</span><span class="w">
 </span></code></pre></div>
 <p>This endpoint deletes a specific line item.</p>
+
+<aside class="notice">
+Deleting a line item from a section of a template, or from a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 <h3 id='http-request-4'>HTTP Request</h3>
 <p><code>DELETE https://app.nusii.com/api/v2/line_items/:id</code></p>
 <h2 id='price-ranges'>Price ranges</h2>
@@ -5721,7 +5745,7 @@ Line items created via the API default to <code>choice_type: "none"</code>. Dele
 </tr>
 <tr>
 <td>403</td>
-<td>Forbidden -- The resource requested is hidden and for administrators only.</td>
+<td>Forbidden -- The resource requested is hidden and for administrators only, or the member&#39;s role doesn&#39;t allow the requested change.</td>
 </tr>
 <tr>
 <td>404</td>
