@@ -8,6 +8,8 @@ Every webhook uses the same structure. It will always be in a standard `POST` re
 
 The target url needs to be able to accept `Content Type`: `application/json` and `POST` requests. Any response other than a 2xx is considered a failed delivery. If we receive a `410 GONE` response, we will delete the webhook entirely.
 
+The target url must be a public `http://` or `https://` URL on port 80 or 443. It can't point to `localhost`, a private or reserved IP address, a host name that doesn't resolve or a `nusii.com` address. We wait up to 10 seconds for a response and don't follow redirects.
+
 Parameter | Description
 --------- | -------
 event_name | The name of the event. `proposal_created`, `client_updated` etc.
@@ -87,6 +89,8 @@ http.HandleFunc("POST /webhooks/nusii", func(w http.ResponseWriter, r *http.Requ
 ## Webhook endpoint errors
 
 We consider all responses with `2xx` as successful. Any other response is considered a failed delivery, so make sure your endpoint responds with a 2xx. If we receive a `410 GONE`, the endpoint will get removed from our database.
+
+A response that takes longer than 10 seconds is also a failed delivery. Redirects aren't followed, so use the URL that receives the request.
 
 ## Available webhooks
 
@@ -379,7 +383,7 @@ This will return 201 Created and the current JSON representation of the webhook 
 
 Parameter | Mandatory | Type | Description
 --------- | ------- | ----------- | -----------
-target_url | yes | String | Destination url of the webhook request.
+target_url | yes | String | Destination url of the webhook request. A public `http://` or `https://` URL on port 80 or 443. `localhost`, private and reserved IP addresses, host names that don't resolve and `nusii.com` addresses return `422 Unprocessable Entity` with a validation error on `target_url`
 events | yes | String[] | An Array of string that represents the events you want to subscribe to.
 
 
