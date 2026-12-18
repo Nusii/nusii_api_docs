@@ -946,7 +946,7 @@ cc | no | String | CC Email recipients. Need to be comma separated if contains m
 bcc | no | String | BCC Email recipients. Need to be comma separated if contains multiple emails.
 subject | no | String | Subject of the email
 message | no | String | Body of the email
-save_email_template | no | Boolean | Overwrite email template. Default: false
+save_email_template | no | Boolean | Save `subject` and `message` as the sender's default proposal send email template. Needs permission to change the sender's email templates: your own, or everyone's for Owners, Administrators and custom roles with Manage everyone's email templates. Default: false
 sender_id | no | ID | ID of the sender
 sender_email | no | String | Fetches the Sender associated with that email. This is ignored when sender_id is set.
 
