@@ -376,6 +376,10 @@ include_total | no | Boolean | Default `false`. Include a subtotal within the se
 Filling in the missing <code>title</code> / <code>name</code> only happens on create, so the proposal page and the editor navigation always get a heading. An update only changes the attributes you send — sending only <code>name</code> never rewrites an existing <code>title</code> — and sections created from a reusable section keep that section's own title and name.
 </aside>
 
+<aside class="notice">
+Creating a section on a template, creating a reusable section, or copying a reusable section (onto a template, or as another reusable section) requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>. Copying a reusable section onto a proposal the member can read, with <code>reusable</code> set to <code>false</code>, does not require that permission.
+</aside>
+
 ## Update a section
 
 ```shell--curl
@@ -484,17 +488,21 @@ This will return 200 OK and the current JSON representation of the section if th
 
 Parameter | Mandatory | Type | Description
 --------- | ------- | ----------- | -----------
-proposal_id | no | ID | ID of the proposal
-template_id | no | ID | ID of the template
+proposal_id | no | ID | ID of the proposal. Can't be changed on update. Send the current value or leave it out. A different value returns `422 Unprocessable Entity` with a validation error on `proposal_id`
+template_id | no | ID | ID of the template. Can't be changed on update. Send the current value or leave it out. A different value returns `422 Unprocessable Entity` with a validation error on `template_id`
 title | no | String | Title of the section
 body | no | Text | Body of the section
 name | no | String | Internal name of the section
 position | no | Integer | Position in the proposal or template.
-reusable | no | Boolean | Default `false`. Reusable sections can be reused to any template / proposal you want.
+reusable | no | Boolean | Can't be changed on update, the same as `proposal_id` and `template_id`. Send the current value or leave it out. A different value returns `422 Unprocessable Entity` with a validation error on `reusable`
 section_type | no | String | Default `text`. Can be `text` or `cost`. A text section is just a section with a body. A `cost` section can have line items and has a total.
 page_break | no | Boolean | Default `false`. PDF page break
 optional | no | Boolean | Default `false`. Client can choose the price package when `true`. Price is fixed when `false`
 include_total | no | Boolean | Default `false`. Include a subtotal within the section. Not just the end of the proposal.
+
+<aside class="notice">
+Updating a section of a template, or a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 
 ## Delete a section
 
@@ -587,6 +595,10 @@ _, err = n.Sections.Delete(ctx, 100)
 ```
 
 This endpoint deletes a specific section.
+
+<aside class="notice">
+Deleting a section of a template, or a reusable section, requires the member's templates or sections permission. A member whose role doesn't allow it receives <code>403 Forbidden</code>.
+</aside>
 
 ### HTTP Request
 
