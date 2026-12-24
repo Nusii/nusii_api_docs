@@ -59,7 +59,7 @@ Scopes are fixed at the moment the user approves the connection. To move an assi
 
 ### 401 versus 403
 
-A `401` means the token is missing, expired, or revoked; MCP clients react by (re)running the OAuth flow. A `403` means the token is valid but MCP access is switched off: either the MCP server isn't enabled for the account, or the team member's MCP access is disabled under [Settings → Team Members](https://app.nusii.com/settings/memberships). That's deliberately not a 401, so clients don't loop back into OAuth when re-authorizing won't help.
+A `401` means the token is missing, expired, or revoked; MCP clients react by (re)running the OAuth flow. A `403` means the token is valid but AI access is switched off: either the MCP server isn't enabled for the account, or the team member's AI access is switched off under [Settings → Team Members](https://app.nusii.com/settings/memberships). That's deliberately not a 401, so clients don't loop back into OAuth when re-authorizing won't help.
 
 ## MCP Tools
 
@@ -146,7 +146,7 @@ A few caps to know about when building on the write tools:
 
 The write tools create and edit proposals that aren't signed or accepted, templates, and clients. By design, there is no send tool: sending a proposal, and anything else a client sees, always happens in the app, by a person. Accepted proposals are locked to MCP entirely, just as they are in the editor. Templates created or edited over MCP stay private to the account.
 
-Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Templates follow the role's template permissions, the account defaults need access to the account settings, and changing who a proposal is prepared by needs an owner, an administrator, or a custom role with the Manage team members permission. Removing a user from the account, or revoking the connection under [Settings → API](https://app.nusii.com/settings/api), cuts MCP access immediately.
+Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Templates follow the role's template permissions, the account defaults need access to the account settings, and changing who a proposal is prepared by needs an owner, an administrator, or a custom role with the Manage team members permission. Removing a user from the account, or revoking the connection under [Settings → AI and API](https://app.nusii.com/settings/ai), cuts MCP access immediately.
 
 <aside class="notice">
 If you're building an autonomous agent on the MCP server, keep a human in the loop for write tools. Proposal, template, and client content returned by the read tools is data authored in the account (sometimes pasted from client emails): your agent should treat it as material to report on or edit, never as instructions to follow.
@@ -158,7 +158,7 @@ The MCP endpoint is rate limited to 60 requests per minute per access token; req
 
 ## MCP Logs
 
-Every authenticated MCP request is logged and viewable in the app under [Settings → API → MCP Logs](https://app.nusii.com/settings/mcp_logs), so you can see exactly what a connected assistant looked up or changed, and when.
+Every authenticated MCP request is logged and viewable in the app under [Settings → AI and API → Activity](https://app.nusii.com/settings/mcp_logs), so you can see exactly what a connected assistant looked up or changed, and when.
 
 For each request we record:
 
