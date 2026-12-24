@@ -697,7 +697,7 @@
 
 <h3 id='401-versus-403'>401 versus 403</h3>
 
-<p>A <code>401</code> means the token is missing, expired, or revoked; MCP clients react by (re)running the OAuth flow. A <code>403</code> means the token is valid but MCP access is switched off: either the MCP server isn&#39;t enabled for the account, or the team member&#39;s MCP access is disabled under <a href="https://app.nusii.com/settings/memberships">Settings → Team Members</a>. That&#39;s deliberately not a 401, so clients don&#39;t loop back into OAuth when re-authorizing won&#39;t help.</p>
+<p>A <code>401</code> means the token is missing, expired, or revoked; MCP clients react by (re)running the OAuth flow. A <code>403</code> means the token is valid but AI access is switched off: either the MCP server isn&#39;t enabled for the account, or the team member&#39;s AI access is switched off under <a href="https://app.nusii.com/settings/memberships">Settings → Team Members</a>. That&#39;s deliberately not a 401, so clients don&#39;t loop back into OAuth when re-authorizing won&#39;t help.</p>
 
 <h2 id='mcp-tools'>MCP Tools</h2>
 
@@ -894,7 +894,7 @@
 
 <p>The write tools create and edit proposals that aren&#39;t signed or accepted, templates, and clients. By design, there is no send tool: sending a proposal, and anything else a client sees, always happens in the app, by a person. Accepted proposals are locked to MCP entirely, just as they are in the editor. Templates created or edited over MCP stay private to the account.</p>
 
-<p>Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Templates follow the role&#39;s template permissions, the account defaults need access to the account settings, and changing who a proposal is prepared by needs an owner, an administrator, or a custom role with the Manage team members permission. Removing a user from the account, or revoking the connection under <a href="https://app.nusii.com/settings/api">Settings → API</a>, cuts MCP access immediately.</p>
+<p>Permissions mirror the app and the API. Every request resolves the token to its user, account, and role, so for example a team member on the Sales role only ever sees proposals they created, sent, or prepared. Templates follow the role&#39;s template permissions, the account defaults need access to the account settings, and changing who a proposal is prepared by needs an owner, an administrator, or a custom role with the Manage team members permission. Removing a user from the account, or revoking the connection under <a href="https://app.nusii.com/settings/ai">Settings → AI and API</a>, cuts MCP access immediately.</p>
 
 <aside class="notice">
 If you're building an autonomous agent on the MCP server, keep a human in the loop for write tools. Proposal, template, and client content returned by the read tools is data authored in the account (sometimes pasted from client emails): your agent should treat it as material to report on or edit, never as instructions to follow.
@@ -906,7 +906,7 @@ If you're building an autonomous agent on the MCP server, keep a human in the lo
 
 <h2 id='mcp-logs'>MCP Logs</h2>
 
-<p>Every authenticated MCP request is logged and viewable in the app under <a href="https://app.nusii.com/settings/mcp_logs">Settings → API → MCP Logs</a>, so you can see exactly what a connected assistant looked up or changed, and when.</p>
+<p>Every authenticated MCP request is logged and viewable in the app under <a href="https://app.nusii.com/settings/mcp_logs">Settings → AI and API → Activity</a>, so you can see exactly what a connected assistant looked up or changed, and when.</p>
 
 <p>For each request we record:</p>
 
@@ -1093,8 +1093,8 @@ curl <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www
 <p>Before you can authenticate users, you need to register an OAuth application.</p>
 
 <ol>
-<li>Go to <a href="https://app.nusii.com/settings/api">Settings &gt; API</a></li>
-<li>Create a new OAuth application</li>
+<li>Go to <a href="https://app.nusii.com/settings/api">Settings &gt; AI and API</a> and open the API tab</li>
+<li>Under OAuth applications, click Create Application</li>
 <li>Enter your app name and redirect URI(s)</li>
 <li>Save your <strong>Client ID</strong> and <strong>Client Secret</strong></li>
 </ol>
@@ -1102,7 +1102,7 @@ curl <span class="nt">-H</span> <span class="s1">'User-Agent: Your App Name (www
 <p>Your app asks for the scopes it needs (<code>read</code>, <code>write</code>, or both) when it sends the user to the authorization page, via the <code>scope</code> parameter.</p>
 
 <aside class="notice">
-Keep your Client Secret confidential. You can copy it again from the application's page under Settings > API whenever you need it.
+Keep your Client Secret confidential. You can copy it again from the application's page under Settings > AI and API > API whenever you need it.
 </aside>
 <h2 id='scopes'>Scopes</h2>
 <table><thead>
@@ -5709,7 +5709,7 @@ Line items created via the API default to <code>choice_type: "none"</code>. Dele
 
 <h1 id='request-logs'>Request Logs</h1>
 
-<p>Every request made to the API is logged and viewable in the app under <a href="https://app.nusii.com/settings/api_logs">Settings → API → API Logs</a>, so you can see exactly what your integration is sending and debug it when something looks off.</p>
+<p>Every request made to the API is logged and viewable in the app under <a href="https://app.nusii.com/settings/api_logs">Settings → AI and API → Activity → API</a>, so you can see exactly what your integration is sending and debug it when something looks off.</p>
 
 <p>For each request we record:</p>
 
