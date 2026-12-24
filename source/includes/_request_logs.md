@@ -1,6 +1,6 @@
 # Request Logs
 
-Every request made to the API is logged and viewable in the app under [Settings → API → API Logs](https://app.nusii.com/settings/api_logs), so you can see exactly what your integration is sending and debug it when something looks off.
+Every request made to the API is logged and viewable in the app under [Settings → AI and API → Activity → API](https://app.nusii.com/settings/api_logs), so you can see exactly what your integration is sending and debug it when something looks off.
 
 For each request we record:
 
